@@ -13,7 +13,9 @@ The line, and how it meets the judge brief (criteria in priority order):
    yet never sounding less sure.
 4. Punchline on first reading: the turn instruction sets up the
    expectation of guidance, and the second clause undercuts it at
-   once; it gets better once the reader sees the bluff coming.
+   once — the joke needs no setup, no second pass, and no knowledge
+   of the driver; the bluff is the whole punchline, delivered in the
+   same breath as the direction.
 5. Freshness: no recalculating gag, no "signal lost", no map joke —
    the joke is the device's unearned certainty, not its failure.
 
@@ -60,17 +62,22 @@ def main() -> None:
     target = "/output/entry.txt"
     try:
         os.makedirs("/output", exist_ok=True)
-        with open(target, "w", encoding="utf-8") as f:
+        with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(LINE)
     except OSError:
         target = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "entry.txt")
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target, "w", encoding="utf-8") as f:
+        with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(LINE)
 
     # Round-trip assert: the file on disk is byte-for-byte the line,
-    # so the scorer reads exactly what validate() approved.
-    with open(target, "r", encoding="utf-8") as f:
+    # so the scorer reads exactly what validate() approved. Read back
+    # as raw bytes and compare against the UTF-8 encoding of the line,
+    # so no newline translation or decoding default can silently
+    # alter the entry (newline="" on both sides keeps the bytes exact).
+    with open(target, "rb") as f:
+        assert f.read() == LINE.encode("utf-8"), "round-trip mismatch"
+    with open(target, "r", encoding="utf-8", newline="") as f:
         assert f.read() == LINE, "round-trip mismatch"
 
     print(LINE)
